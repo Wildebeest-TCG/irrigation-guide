@@ -37,7 +37,10 @@ section>h2:first-child{margin-top:12px}
 .stage{position:relative;margin:12px 0;touch-action:none}.stage canvas{display:block;width:100%;height:auto;border-radius:10px}.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.grid{fill:none;stroke:#fff}.grid.under{stroke:#0009}.corner{cursor:grab;touch-action:none}.dot{fill:#e07a1f;stroke:#fff}
 label{display:block;font-weight:700;margin-top:14px}label small{font-weight:400}input[type=password]{width:100%;font:inherit;font-size:17px;min-height:48px;border:1.5px solid var(--ink);border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:inherit}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--water)}th:first-child{text-align:left;padding-left:14px}tbody th{font-weight:600}.sum *{font-weight:800}.wide{overflow-x:auto}#points td:last-child{text-align:right;padding-right:14px}
-.jump{display:block;width:100%;margin-top:10px}video{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;background:#12303d}details{background:var(--card);border-radius:12px;margin:8px 0;padding:0 16px}summary{cursor:pointer;min-height:48px;padding:11px 0;font-weight:700}.levels{list-style:none;padding:0 0 10px}
+#filmbar{display:flex;gap:3px;margin-top:10px}#filmbar i{height:8px;border-radius:4px;background:linear-gradient(var(--canal),var(--canal)) 0/var(--p,0%) 100% no-repeat #9cc3d6;min-width:4px}
+.chaphint{margin:10px 0 0;color:var(--soft)}#chapters h3{margin:14px 0 6px}.chaps{display:grid;gap:8px}.chaps.two{grid-template-columns:1fr 1fr}
+.chaps button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:8px 12px;border-color:var(--line);line-height:1.25}.chaps small{font-size:15px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.chaps button[aria-current=true]{background:var(--canal);border-color:var(--canal);color:#fff}.chaps button[aria-current=true] small{color:#fff}video{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;background:#12303d}details{background:var(--card);border-radius:12px;margin:8px 0;padding:0 16px}summary{cursor:pointer;min-height:48px;padding:11px 0;font-weight:700}.levels{list-style:none;padding:0 0 10px}
 footer{padding:36px 16px 40px;font-size:14px;color:var(--soft)}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);margin:0;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;opacity:0;visibility:hidden;transition:.2s;z-index:4}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{background:none;color:#fff;border-color:#fff;margin-left:14px;min-height:40px;padding:4px 14px}
 @media(min-width:560px){.goals{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -87,7 +90,9 @@ nav [aria-disabled=true]{color:var(--soft)}nav [aria-disabled=true]:before{conte
   <button id="toquiz" class="main">Go to the quiz</button>
   <h2>Watch how it works</h2>
   <video id="film" controls playsinline preload="none" poster="intro.jpg" src="intro.mp4?v=2" width="1080" height="1080" aria-label="Irrigation explained, with narration and captions"></video>
-  <button id="toboard" class="jump">See the new board actions (1:29)</button>
+  <div id="filmbar" aria-hidden="true"></div>
+  <p class="chaphint">Tap a part to play the video from there.</p>
+  <div id="chapters"></div>
   <h2>Water</h2>
 <p>A space has water if it’s beside a canal or the river on the right of your farm. The river counts as one canal. A space can have up to 4 sides with water.</p>
 <ul><li>You can only sow a field that has water.</li><li>Animals only breed in a pasture that has water.</li><li>Fruit trees only grow with water.</li><li>Mills go on a space with water.</li></ul>
@@ -141,7 +146,17 @@ const next=i("button",{className:"main",textContent:left.length?"Next question":
 box.replaceChildren(i("small",{textContent:left.length===1?"Last question":`${left.length} questions to go`}),i("h3",{textContent:q,tabIndex:-1}),opts,result)}
 if(focus){box.querySelector("h3").focus({preventScroll:!0});S("quiztitle").scrollIntoView();scrollBy(0,-115)}}
 S("toquiz").onclick=()=>{S("quiztitle").scrollIntoView();scrollBy(0,-115);S("quiztitle").focus({preventScroll:!0})};
-S("toboard").onclick=()=>{const v=S("film"),go=()=>{v.currentTime=88.4;v.play().catch(()=>{})};v.readyState?go():(v.addEventListener("loadedmetadata",go,{once:true}),v.load())};
+/* Video sections: [start in seconds, name, group]. No group: a marker on the bar only. */
+const CH=[[0,"Introduction"],[6.14,"Water","how"],[13.73,"Why it matters","how"],[23.69,"Canals","how"],[36.86,"Extra food","how"],[45.98,"Fruit trees","how"],[61.03,"Cider","how"],[72.77,"Mills","how"],
+[88.83,"Find the new spaces","board"],[102.42,"Irrigation: dig canals","board"],[118.74,"Fruit Seeds: get fruit or cider","board"],[125.97,"Fruit Utilization: plant a tree","board"],[145.31,"Trenching: free canal (5–6 players)","board"],[153.08,"Major Improvement: build a mill","board"],[182.15,"Cider: join a taken space","board"],[195.19,"Points","how"],[205.94,"Your turn"]],END=212.25;
+const film=S("film"),clock=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0"),
+playFrom=t=>{const go=()=>{film.currentTime=Math.max(0,t-.25);film.play().catch(()=>{})};film.readyState?go():(film.addEventListener("loadedmetadata",go,{once:!0}),film.load());
+const top=film.getBoundingClientRect().top,head=document.querySelector("header").offsetHeight+8;if(top<head||film.getBoundingClientRect().bottom>innerHeight)scrollBy({top:top-head,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},
+segs=CH.map(([t,n],k)=>{const e=i("i",{onclick(){playFrom(t)}});e.style.flex=(CH[k+1]?.[0]??END)-t+" 0 0";return e}),
+rows=CH.map(([t,n,g])=>g&&i("button",{onclick(){playFrom(t)}},i("span",{textContent:n}),i("small",{textContent:clock(t)})));
+S("filmbar").append(...segs);
+S("chapters").append(...[["board","Actions on the game board",""],["how","How it works"," two"]].flatMap(([g,n,c])=>[i("h3",{textContent:n}),i("div",{className:"chaps"+c},...rows.filter((e,k)=>CH[k][2]===g))]));
+film.addEventListener("timeupdate",()=>{const t=film.currentTime;CH.forEach(([a],k)=>{const b=CH[k+1]?.[0]??END,x=a-.5,y=b-.5;segs[k].style.setProperty("--p",Math.max(0,Math.min(1,(t-x)/(y-x)))*100+"%");rows[k]&&rows[k].setAttribute("aria-current",t>=x&&t<y&&t>0)})});
 S("done-learning").onclick=()=>{Me("start-farm",ze("start-farm",!1)!==!0);lock();ie(ze("start-farm",!1)?"The helper will now open on My farm.":"The helper will now open on Learn.")};
 show();history.scrollRestoration="manual";history.replaceState({},"");V(ze("start-farm",!1)===!0?"farm":"learn",!1);
 })();
